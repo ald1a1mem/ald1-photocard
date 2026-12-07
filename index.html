@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALPHA DRIVE ONE 卡冊</title>
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="https://github.com/ald1a1mem.png" />
+  <style>
+    :root {
+      --bg-page: #f7f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f2f6;
+      --text-main: #18191c;
+      --text-muted: #6c707a;
+      --border-light: #e6e8ee;
+      --accent: #18191c;
+      --accent-text: #ffffff;
+      --radius-card: 14px;
+      --radius-pill: 999px;
+      --shadow-card: 0 4px 18px rgba(24, 25, 28, 0.05);
+      --shadow-hover: 0 12px 28px rgba(24, 25, 28, 0.11);
+      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 頂部標頭區 */
+    .header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px 16px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .avatar-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-subtle);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .site-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+    }
+
+    /* 成員篩選標籤列（不顯示數量） */
+    .member-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .member-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .member-pill {
+      appearance: none;
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition);
+    }
+
+    .member-pill:hover {
+      border-color: #c8cdd8;
+      background-color: var(--bg-subtle);
+    }
+
+    .member-pill.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    /* 次要工具列：版本篩選 & 關鍵字搜尋 */
+    .sub-toolbar {
+      max-width: 1240px;
+      width: 100%;
+      margin: 20px auto 0;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .version-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .version-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .version-btn:hover {
+      color: var(--text-main);
+      background-color: rgba(24, 25, 28, 0.04);
+    }
+
+    .version-btn.active {
+      color: var(--text-main);
+      background-color: var(--bg-surface);
+      box-shadow: 0 1px 4px rgba(24, 25, 28, 0.08);
+      font-weight: 600;
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 220px;
+      flex: 0 1 280px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 14px;
+      font-size: 0.875rem;
+      color: var(--text-main);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .search-input::placeholder {
+      color: #9aa0ac;
+    }
+
+    .search-input:focus {
+      border-color: var(--text-main);
+    }
+
+    /* 主卡冊網格區 */
+    .main-content {
+      max-width: 1240px;
+      width: 100%;
+      margin: 20px auto 56px;
+      padding: 0 24px;
+      flex: 1;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .card-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .header-inner {
+        padding: 16px 16px 14px;
+      }
+
+      .sub-toolbar,
+      .main-content {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .site-title {
+        font-size: 1.28rem;
+      }
+
+      .search-box {
+        flex: 1 1 100%;
+      }
+
+      .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    /* 單張小卡卡片（標準小卡比例約 55:85） */
+    .pc-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pc-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .pc-thumb-wrap {
+      position: relative;
+      aspect-ratio: 55 / 85;
+      background-color: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .pc-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .pc-card:hover .pc-thumb-wrap img {
+      transform: scale(1.03);
+    }
+
+    .pc-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      text-align: center;
+      color: var(--text-muted);
+      background: linear-gradient(145deg, #f3f4f8 0%, #e9ebf1 100%);
+    }
+
+    .pc-placeholder-member {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .pc-placeholder-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .pc-info {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pc-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pc-member {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .pc-category {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background-color: var(--bg-subtle);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .pc-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pc-release {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 空狀態 */
+    .empty-state {
+      text-align: center;
+      padding: 72px 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      background-color: var(--bg-surface);
+      border: 1px dashed var(--border-light);
+      border-radius: var(--radius-card);
+    }
+
+    /* 放大檢視燈箱（單面小卡） */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 16, 20, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-panel {
+      background-color: var(--bg-surface);
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      position: relative;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background-color: rgba(24, 25, 28, 0.65);
+      color: #ffffff;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--transition);
+    }
+
+    .lightbox-close:hover {
+      background-color: rgba(24, 25, 28, 0.9);
+    }
+
+    .lightbox-img-box {
+      aspect-ratio: 55 / 85;
+      max-height: 68vh;
+      width: 100%;
+      background-color: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .lightbox-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background-color: #141518;
+      display: block;
+    }
+
+    .lightbox-caption {
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .lightbox-caption-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .lightbox-member {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .lightbox-tag {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background-color: var(--bg-subtle);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .lightbox-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .lightbox-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* 頁尾（僅保留掃圖來源，可於 SITE_CONFIG 開關） */
+    .footer {
+      border-top: 1px solid var(--border-light);
+      background-color: var(--bg-surface);
+      padding: 18px 24px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="avatar-wrap">
+          <img id="github-avatar" alt="ald1a1mem 頭像" />
+        </div>
+        <h1 class="site-title">ALPHA DRIVE ONE 卡冊</h1>
+      </div>
+
+      <nav class="member-bar" id="memberBar" aria-label="成員篩選"></nav>
+    </div>
+  </header>
+
+  <div class="sub-toolbar">
+    <div class="version-tabs" id="versionTabs" role="tablist" aria-label="版本分類"></div>
+    <div class="search-box">
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="搜尋小卡名稱或專輯/通路..."
+        aria-label="搜尋小卡"
+      />
+    </div>
+  </div>
+
+  <main class="main-content">
+    <div class="card-grid" id="cardGrid"></div>
+    <div class="empty-state" id="emptyState" style="display: none;">
+      目前沒有符合條件的小卡
+    </div>
+  </main>
+
+  <!-- 單面小卡放大檢視燈箱 -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-panel">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="關閉">✕</button>
+      <div class="lightbox-img-box" id="lightboxImgBox"></div>
+      <div class="lightbox-caption">
+        <div class="lightbox-caption-top">
+          <span class="lightbox-member" id="lightboxMember"></span>
+          <span class="lightbox-tag" id="lightboxCategory"></span>
+        </div>
+        <div class="lightbox-title" id="lightboxTitle"></div>
+        <div class="lightbox-sub" id="lightboxRelease"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer" id="siteFooter"></footer>
+
+  <script>
+    // =========================================================================
+    // 站長設定區（可在後台直接修改）
+    // =========================================================================
+    const SITE_CONFIG = {
+      githubUsername: "ald1a1mem",
+      creditText: "掃圖來源：藍色雨 (XHS)",
+      showCredit: true // 設為 false 即可隱藏頁尾掃圖來源
+    };
+
+    const MEMBERS = ["全部", "俊抒", "ARNO", "LEO", "虔佑", "相沅", "鑫隆", "安信", "相炫"];
+    const CATEGORIES = ["全部版本", "專輯卡", "通路特典", "其他"];
+
+    // 小卡清單（單面正面圖 frontImg 即可；若尚未放圖留空 "" 會顯示簡潔預覽卡面）
+    const CARDS_DATA = [
+      {
+        id: "ald1-01",
+        member: "俊抒",
+        category: "專輯卡",
+        release: "1st Mini Album",
+        title: "Ver. A 小卡",
+        frontImg: ""
+      },
+      {
+        id: "ald1-02",
+        member: "ARNO",
+        category: "專輯卡",
+        release: "1st Mini Album",
+        title: "Ver. A 小卡",
+        frontImg: ""
+      },
+      {
+        id: "ald1-03",
+        member: "LEO",
+        category: "專輯卡",
+        release: "1st Mini Album",
+        title: "Ver. A 小卡",
+        frontImg: ""
+      },
+      {
+        id: "ald1-04",
+        member: "虔佑",
+        category: "專輯卡",
+        release: "1st Mini Album",
+        title: "Ver. A 小卡",
+        frontImg: ""
+      },
+      {
+        id: "ald1-05",
+        member: "相沅",
+        category: "通路特典",
+        release: "1st Mini Album",
+        title: "預售特典小卡",
+        frontImg: ""
+      },
+      {
+        id: "ald1-06",
+        member: "鑫隆",
+        category: "通路特典",
+        release: "1st Mini Album",
+        title: "預售特典小卡",
+        frontImg: ""
+      },
+      {
+        id: "ald1-07",
+        member: "安信",
+        category: "其他",
+        release: "Special Event",
+        title: "活動紀念小卡",
+        frontImg: ""
+      },
+      {
+        id: "ald1-08",
+        member: "相炫",
+        category: "其他",
+        release: "Special Event",
+        title: "活動紀念小卡",
+        frontImg: ""
+      }
+    ];
+
+    // =========================================================================
+    // 狀態與元素參考
+    // =========================================================================
+    let selectedMember = "全部";
+    let selectedCategory = "全部版本";
+    let searchQuery = "";
+
+    const memberBar = document.getElementById("memberBar");
+    const versionTabs = document.getElementById("versionTabs");
+    const searchInput = document.getElementById("searchInput");
+    const cardGrid = document.getElementById("cardGrid");
+    const emptyState = document.getElementById("emptyState");
+    const siteFooter = document.getElementById("siteFooter");
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxClose = document.getElementById("lightboxClose");
+    const lightboxImgBox = document.getElementById("lightboxImgBox");
+    const lightboxMember = document.getElementById("lightboxMember");
+    const lightboxCategory = document.getElementById("lightboxCategory");
+    const lightboxTitle = document.getElementById("lightboxTitle");
+    const lightboxRelease = document.getElementById("lightboxRelease");
+
+    // 內建 SVG 備援頭像（避免外部圖片載入失敗破圖）
+    const FALLBACK_AVATAR =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="32" fill="#e6e8ee"/>
+          <circle cx="32" cy="25" r="11" fill="#8c92a0"/>
+          <path d="M13 54c2-10 10-16 19-16s17 6 19 16" fill="#8c92a0"/>
+        </svg>`
+      );
+
+    function initGitHubAvatar() {
+      const avatarUrl = `https://github.com/${encodeURIComponent(SITE_CONFIG.githubUsername)}.png`;
+      const avatarImg = document.getElementById("github-avatar");
+      const faviconLink = document.getElementById("dynamic-favicon");
+
+      if (faviconLink) {
+        faviconLink.href = avatarUrl;
+      }
+
+      if (avatarImg) {
+        avatarImg.src = avatarUrl;
+        avatarImg.onerror = () => {
+          avatarImg.onerror = null;
+          avatarImg.src = FALLBACK_AVATAR;
+        };
+      }
+    }
+
+    function initFooter() {
+      if (SITE_CONFIG.showCredit && SITE_CONFIG.creditText) {
+        siteFooter.textContent = SITE_CONFIG.creditText;
+        siteFooter.style.display = "block";
+      } else {
+        siteFooter.style.display = "none";
+      }
+    }
+
+    function renderMemberBar() {
+      memberBar.innerHTML = "";
+      MEMBERS.forEach((member) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "member-pill" + (member === selectedMember ? " active" : "");
+        btn.textContent = member;
+        btn.addEventListener("click", () => {
+          selectedMember = member;
+          renderMemberBar();
+          renderCards();
+        });
+        memberBar.appendChild(btn);
+      });
+    }
+
+    function renderVersionTabs() {
+      versionTabs.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.role = "tab";
+        btn.ariaSelected = cat === selectedCategory ? "true" : "false";
+        btn.className = "version-btn" + (cat === selectedCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          selectedCategory = cat;
+          renderVersionTabs();
+          renderCards();
+        });
+        versionTabs.appendChild(btn);
+      });
+    }
+
+    function createPlaceholderEl(card) {
+      const box = document.createElement("div");
+      box.className = "pc-placeholder";
+
+      const m = document.createElement("div");
+      m.className = "pc-placeholder-member";
+      m.textContent = card.member;
+
+      const s = document.createElement("div");
+      s.className = "pc-placeholder-sub";
+      s.textContent = card.title || "待更新掃圖";
+
+      box.appendChild(m);
+      box.appendChild(s);
+      return box;
+    }
+
+    function renderCards() {
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = CARDS_DATA.filter((card) => {
+        const matchMember = selectedMember === "全部" || card.member === selectedMember;
+        const matchCategory = selectedCategory === "全部版本" || card.category === selectedCategory;
+        const matchSearch =
+          !q ||
+          (card.title && card.title.toLowerCase().includes(q)) ||
+          (card.release && card.release.toLowerCase().includes(q)) ||
+          (card.member && card.member.toLowerCase().includes(q)) ||
+          (card.category && card.category.toLowerCase().includes(q));
+        return matchMember && matchCategory && matchSearch;
+      });
+
+      cardGrid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+
+      filtered.forEach((card) => {
+        const article = document.createElement("article");
+        article.className = "pc-card";
+        article.tabIndex = 0;
+        article.setAttribute("role", "button");
+        article.setAttribute("aria-label", `${card.member} - ${card.title}`);
+
+        const thumbWrap = document.createElement("div");
+        thumbWrap.className = "pc-thumb-wrap";
+
+        if (card.frontImg && card.frontImg.trim() !== "") {
+          const img = document.createElement("img");
+          img.src = card.frontImg.trim();
+          img.alt = `${card.member} ${card.title}`;
+          img.loading = "lazy";
+          img.onerror = () => {
+            thumbWrap.innerHTML = "";
+            thumbWrap.appendChild(createPlaceholderEl(card));
+          };
+          thumbWrap.appendChild(img);
+        } else {
+          thumbWrap.appendChild(createPlaceholderEl(card));
+        }
+
+        const info = document.createElement("div");
+        info.className = "pc-info";
+
+        const metaTop = document.createElement("div");
+        metaTop.className = "pc-meta-top";
+
+        const memberEl = document.createElement("span");
+        memberEl.className = "pc-member";
+        memberEl.textContent = card.member;
+
+        const catEl = document.createElement("span");
+        catEl.className = "pc-category";
+        catEl.textContent = card.category;
+
+        metaTop.appendChild(memberEl);
+        metaTop.appendChild(catEl);
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "pc-title";
+        titleEl.textContent = card.title;
+
+        const releaseEl = document.createElement("div");
+        releaseEl.className = "pc-release";
+        releaseEl.textContent = card.release || "";
+
+        info.appendChild(metaTop);
+        info.appendChild(titleEl);
+        if (card.release) {
+          info.appendChild(releaseEl);
+        }
+
+        article.appendChild(thumbWrap);
+        article.appendChild(info);
+
+        const openHandler = () => openLightbox(card);
+        article.addEventListener("click", openHandler);
+        article.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openHandler();
+          }
+        });
+
+        cardGrid.appendChild(article);
+      });
+    }
+
+    function openLightbox(card) {
+      lightboxMember.textContent = card.member;
+      lightboxCategory.textContent = card.category;
+      lightboxTitle.textContent = card.title;
+      lightboxRelease.textContent = card.release || "";
+
+      lightboxImgBox.innerHTML = "";
+      if (card.frontImg && card.frontImg.trim() !== "") {
+        const img = document.createElement("img");
+        img.src = card.frontImg.trim();
+        img.alt = `${card.member} ${card.title}`;
+        img.onerror = () => {
+          lightboxImgBox.innerHTML = "";
+          lightboxImgBox.appendChild(createPlaceholderEl(card));
+        };
+        lightboxImgBox.appendChild(img);
+      } else {
+        lightboxImgBox.appendChild(createPlaceholderEl(card));
+      }
+
+      lightbox.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderCards();
+    });
+
+    lightboxClose.addEventListener("click", closeLightbox);
+
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) {
+        closeLightbox();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lightbox.classList.contains("open")) {
+        closeLightbox();
+      }
+    });
+
+    // 初始化
+    initGitHubAvatar();
+    initFooter();
+    renderMemberBar();
+    renderVersionTabs();
+    renderCards();
+  </script>
+</body>
+</html>
